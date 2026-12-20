@@ -1,0 +1,12 @@
+{
+  "name": "hackitty",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js --open",
+    "build": "node build.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20.11" }
+}

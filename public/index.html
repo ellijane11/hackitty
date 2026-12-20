@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hackitty: hackathons by deadline</title>
+<meta name="description" content="Open and upcoming hackathons from Devpost, Devfolio, Unstop, MLH and HackerEarth, sorted by what closes first.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b4f4a'/><path d='M7 7l6 4h6l6-4v11a9 8 0 0 1-18 0z' fill='%23fff'/><circle cx='12.5' cy='17' r='1.7' fill='%230b4f4a'/><circle cx='19.5' cy='17' r='1.7' fill='%230b4f4a'/></svg>">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #eef2f1; --sheet: #ffffff; --ink: #12211f; --soft: #566864; --line: #d6dfdd;
+  --brand: #0b4f4a; --on-brand: #ffffff; --tint: #dcebe8;
+  --hot: #b3261e; --hot-bg: #fbe5e2; --warm: #875200; --warm-bg: #fbecd0;
+  --num: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0e1615; --sheet: #16211f; --ink: #e6efed; --soft: #9bafab; --line: #2a3937;
+    --brand: #7fd1c5; --on-brand: #08211e; --tint: #1f3532;
+    --hot: #ffa79e; --hot-bg: #45201d; --warm: #f3c473; --warm-bg: #3c2d12;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+.wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+header { padding: 28px 0 18px; }
+header .wrap { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+h1 { font: 600 30px/1.1 var(--num); margin: 0 0 4px; }
+.status { color: var(--soft); margin: 0; font-size: 14px; }
+.status .bad { color: var(--hot); }
+.btn { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; min-height: 38px; }
+.btn:hover { border-color: var(--brand); }
+.btn.main { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.btn:disabled { opacity: .6; cursor: default; }
+.actions { display: flex; gap: 8px; }
+
+.bar { position: sticky; top: 0; z-index: 2; background: var(--page); border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 22px; overflow-x: auto; }
+.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 0; color: var(--soft); white-space: nowrap; }
+.tabs button[aria-pressed=true] { color: var(--ink); border-color: var(--brand); font-weight: 600; }
+.tabs span { font-family: var(--num); margin-left: 4px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; }
+.filters input { flex: 1 1 240px; min-width: 0; }
+.filters input, .filters select, dialog input[type=text], dialog select { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-height: 38px; }
+
+main { padding-bottom: 60px; }
+h2 { font: 600 17px/1.2 var(--num); margin: 28px 0 10px; }
+h2 small { color: var(--soft); font-weight: 400; font-size: 15px; margin-left: 6px; }
+ul.list { list-style: none; margin: 0; padding: 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+li.row { display: grid; grid-template-columns: 78px minmax(0, 1fr) 190px auto; gap: 16px; align-items: center; padding: 14px 16px; }
+li.row + li.row { border-top: 1px solid var(--line); }
+.left { text-align: center; border-radius: 8px; padding: 7px 4px; background: var(--tint); font-size: 12px; line-height: 1.2; }
+.left b { display: block; font: 600 27px/1 var(--num); }
+.left.hot { background: var(--hot-bg); color: var(--hot); }
+.left.warm { background: var(--warm-bg); color: var(--warm); }
+.title { font-weight: 600; font-size: 16px; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.title:hover { text-decoration: underline; }
+.new { background: var(--brand); color: var(--on-brand); border-radius: 4px; padding: 1px 6px; font-size: 12px; font-weight: 600; margin-right: 6px; vertical-align: 1px; }
+.meta { color: var(--soft); font-size: 13.5px; overflow-wrap: anywhere; }
+.facts strong { color: var(--ink); font-weight: 600; }
+.when { font-size: 13.5px; color: var(--soft); }
+.when b { display: block; color: var(--ink); font-size: 14.5px; font-weight: 600; }
+.when a { color: var(--brand); }
+.do { display: flex; flex-direction: column; gap: 6px; width: 104px; }
+.do .btn { min-height: 34px; padding: 4px 8px; text-align: center; text-decoration: none; font-size: 14px; }
+.do .pair { display: flex; gap: 6px; }
+.do .pair .btn { flex: 1; padding: 4px 2px; font-size: 13px; }
+.do .btn[aria-pressed=true] { background: var(--tint); border-color: var(--brand); font-weight: 600; }
+.empty { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 36px 24px; text-align: center; color: var(--soft); margin-top: 28px; }
+.empty b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+.empty .btn { margin-top: 14px; color: var(--ink); }
+
+dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--sheet); color: var(--ink); padding: 24px; width: min(440px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog h2 { margin: 0 0 14px; font-size: 20px; }
+dialog label { display: block; margin-bottom: 14px; }
+dialog label input[type=text], dialog label select { display: block; width: 100%; margin-top: 4px; }
+dialog p { color: var(--soft); font-size: 13.5px; margin: 0 0 16px; }
+dialog .actions { justify-content: flex-end; flex-wrap: wrap; }
+dialog .actions .test { margin-right: auto; }
+
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; }
+  li.row { grid-template-columns: 64px minmax(0, 1fr); gap: 10px 14px; align-items: start; }
+  .when, .do { grid-column: 2; }
+  .do { flex-direction: row; width: auto; }
+  .do .btn { min-height: 40px; display: grid; place-items: center; flex: 1; }
+  .do .pair { flex: 2; }
+  .filters input { flex-basis: 100%; }
+  .filters select { flex: 1 1 28%; min-width: 0; }
+  .tabs { gap: 18px; }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>Hackitty</h1><p class="status" id="status" role="status">Loading…</p></div>
+  <div class="actions"><button class="btn" id="alertsBtn">Alerts</button><button class="btn" id="check">Check now</button></div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Search name, city, college, topic" aria-label="Search">
+    <select id="mode" aria-label="Where"><option value="">Anywhere</option><option value="online">Online</option><option value="in-person">In person</option></select>
+    <select id="within" aria-label="Closing"><option value="">Any deadline</option><option value="7">Next 7 days</option><option value="30">Next 30 days</option></select>
+    <select id="source" aria-label="Site"><option value="">All sites</option></select>
+  </div>
+</div></div>
+
+<main class="wrap" id="main"></main>
+
+<dialog id="alerts" aria-labelledby="alertsTitle"><form method="dialog">
+  <h2 id="alertsTitle">Alerts</h2>
+  <label><input type="checkbox" id="aOn"> Show Windows notifications</label>
+  <label>Only tell me about new ones that mention<input type="text" id="aWords" placeholder="ai, web3, Mumbai"></label>
+  <label>Where<select id="aMode"><option value="any">Anywhere</option><option value="online">Online</option><option value="in-person">In person</option></select></label>
+  <p>Separate words with commas, or leave blank to hear about every new hackathon. Saved ones also remind you 3 days and 1 day before their date.</p>
+  <div class="actions"><button class="btn test" type="button" id="aTest">Send a test</button><button class="btn" value="cancel">Cancel</button><button class="btn main" value="save">Save</button></div>
+</form></dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const DAY = 864e5;
+// The hosted copy reads a snapshot and keeps marks in this browser. The local app has a server for both.
+const HOSTED = !['localhost', '127.0.0.1'].includes(location.hostname);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let data = { items: [], sources: {}, alerts: {} };
+let tab = 'all';
+let limit = 100;
+
+const toDate = (v, dateOnly, endOfDay) => {
+  if (!v) return null;
+  if (!dateOnly) return new Date(v);
+  const [y, m, d] = v.split('-').map(Number);
+  return endOfDay ? new Date(y, m - 1, d, 23, 59, 59) : new Date(y, m - 1, d);
+};
+const due = h => toDate(h.deadline, h.dateOnly, true);
+const isNew = h => !h.baseline && Date.now() - h.firstSeen < 3 * DAY;
+const midnight = t => new Date(t).setHours(0, 0, 0, 0);
+const calendarDays = d => Math.round((midnight(d) - midnight(Date.now())) / DAY);
+const fmtDay = d => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) });
+const fmtTime = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+
+const TABS = {
+  all: ['All', h => h.mark !== 'hidden' && due(h) >= Date.now() && !h.gone],
+  new: ['New', h => h.mark !== 'hidden' && isNew(h) && due(h) >= Date.now() && !h.gone],
+  saved: ['Saved', h => h.mark === 'saved'],
+  applied: ['Applied', h => h.mark === 'applied'],
+  hidden: ['Hidden', h => h.mark === 'hidden'],
+};
+
+function filtered() {
+  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const mode = $('mode').value, within = +$('within').value, source = $('source').value;
+  return data.items.filter(h => {
+    if (!TABS[tab][1](h)) return false;
+    if (mode && h.mode !== mode && h.mode !== 'hybrid') return false;
+    if (source && h.source !== source) return false;
+    if (within && due(h) - Date.now() > within * DAY) return false;
+    const text = [h.title, h.organizer, h.location, h.mode, ...h.tags].join(' ').toLowerCase();
+    return words.every(w => text.includes(w));
+  }).sort((a, b) => tab === 'new' ? b.firstSeen - a.firstSeen || due(a) - due(b) : due(a) - due(b));
+}
+
+function countdown(h) {
+  const d = due(h), ms = d - Date.now(), days = calendarDays(d);
+  if (ms < 0) return ['', '<b>–</b>over'];
+  const tone = h.deadlineKind === 'start' ? '' : days <= 2 ? 'hot' : days <= 7 ? 'warm' : '';
+  if (days === 0 && h.dateOnly) return [tone, '<b>0</b>today'];
+  if (ms < DAY && !h.dateOnly) { const n = Math.max(1, Math.round(ms / 36e5)); return [tone, `<b>${n}</b>hour${n === 1 ? '' : 's'} left`]; }
+  return [tone, `<b>${days}</b>day${days === 1 ? '' : 's'} left`];
+}
+
+const KIND = { registration: 'Register by', submission: 'Submit by', start: 'Event starts' };
+
+function calendarLink(h) {
+  const d = due(h);
+  const stamp = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const dayStamp = t => `${t.getFullYear()}${String(t.getMonth() + 1).padStart(2, '0')}${String(t.getDate()).padStart(2, '0')}`;
+  const dates = h.dateOnly ? `${dayStamp(d)}/${dayStamp(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))}` : `${stamp(d - 36e5)}/${stamp(d)}`;
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `${KIND[h.deadlineKind]}: ${h.title}`, dates, details: h.url });
+}
+
+function row(h) {
+  const [tone, left] = countdown(h), d = due(h);
+  const opens = h.regOpens && new Date(h.regOpens) > Date.now() ? new Date(h.regOpens) : null;
+  const starts = h.deadlineKind !== 'start' && h.startsAt ? toDate(h.startsAt, h.dateOnly) : null;
+  const where = h.mode === 'online' ? 'Online' : [h.mode === 'hybrid' ? 'Hybrid' : 'In person', h.location].filter(Boolean).join(', ');
+  const facts = [h.prize && `<strong>${esc(h.prize)}</strong> in prizes`, h.team && esc(h.team), h.fee && '<strong>Entry fee</strong>', ...h.tags.slice(0, 3).map(esc)].filter(Boolean);
+  const extra = h.gone ? `No longer listed on ${esc(h.source)}` : opens ? `Registration opens ${fmtDay(opens)}`
+    : h.deadlineKind === 'start' ? 'Register before this; check the site for the cutoff' : starts && starts > Date.now() ? `Starts ${fmtDay(starts)}` : '';
+  const mark = (m, on, off) => `<button class="btn" data-mark="${m}" aria-pressed="${h.mark === m}">${h.mark === m ? on : off}</button>`;
+  return `<li class="row" data-id="${esc(h.id)}">
+    <div class="left ${tone}">${left}</div>
+    <div>
+      ${isNew(h) ? '<span class="new">New</span>' : ''}<a class="title" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">${esc(h.title)}</a>
+      <div class="meta">${[h.organizer && esc(h.organizer), esc(where), `via ${esc(h.source)}`].filter(Boolean).join(' · ')}</div>
+      ${facts.length ? `<div class="meta facts">${facts.join(' · ')}</div>` : ''}
+    </div>
+    <div class="when">${KIND[h.deadlineKind]}<b>${fmtDay(d)}${h.dateOnly ? '' : `, ${fmtTime(d)}`}</b>${extra ? `${extra}<br>` : ''}<a href="${esc(calendarLink(h))}" target="_blank" rel="noopener noreferrer">Add to calendar</a></div>
+    <div class="do">
+      <a class="btn main" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">Open</a>
+      ${h.mark === 'hidden' ? mark('hidden', 'Unhide', '') : h.mark ? `<div class="pair">${mark('saved', 'Saved', 'Save')}${mark('applied', 'Applied', 'Applied')}</div>` : `<div class="pair">${mark('saved', '', 'Save')}${mark('hidden', '', 'Hide')}</div>`}
+    </div>
+  </li>`;
+}
+
+function group(h) {
+  if (tab === 'new') return 'Recently found';
+  const d = due(h), days = calendarDays(d);
+  if (d < Date.now()) return 'Past';
+  return days <= 1 ? 'Today and tomorrow' : days <= 7 ? 'In the next 7 days' : days <= 30 ? 'In the next 30 days' : 'Later';
+}
+
+function emptyState() {
+  if (!data.lastCheck) return '<b>Looking for hackathons</b>The first check takes about 15 seconds.';
+  if ($('q').value || $('mode').value || $('within').value || $('source').value) return '<b>No hackathons match these filters</b>Try a wider search.<br><button class="btn" id="clear">Clear filters</button>';
+  return {
+    all: '<b>Nothing open right now</b>New hackathons will appear here as they are found.',
+    new: '<b>Nothing new yet</b>Hackathons found after the first check show up here for 3 days.',
+    saved: `<b>Nothing saved yet</b>${HOSTED ? 'Hackathons you save are kept in this browser.' : 'Save a hackathon to get a reminder before its date.'}`,
+    applied: '<b>No applications yet</b>Save a hackathon, then mark it Applied once you register.',
+    hidden: '<b>Nothing hidden</b>Hackathons you hide can be brought back from here.',
+  }[tab];
+}
+
+function render() {
+  $('tabs').innerHTML = Object.entries(TABS).map(([k, [name, test]]) =>
+    `<button data-tab="${k}" aria-pressed="${k === tab}">${name}<span>${data.items.filter(test).length}</span></button>`).join('');
+
+  const names = Object.keys(data.sources).sort();
+  if ($('source').options.length !== names.length + 1) {
+    const keep = $('source').value;
+    $('source').innerHTML = '<option value="">All sites</option>' + names.map(n => `<option>${esc(n)}</option>`).join('');
+    $('source').value = keep;
+  }
+
+  const failed = names.filter(n => !data.sources[n].ok);
+  const mins = Math.round((Date.now() - data.lastCheck) / 6e4);
+  const ago = mins < 1 ? 'just now' : mins < 60 ? `${mins} min ago` : `${Math.round(mins / 60)} h ago`;
+  $('status').innerHTML = data.checking ? 'Checking all sites…' : !data.lastCheck ? 'Not checked yet'
+    : `Checked ${ago}. ${HOSTED ? 'Updates about every hour.' : 'Checks again every hour while running.'}${failed.length ? ` <span class="bad">Couldn't reach ${esc(failed.join(', '))}; showing earlier results.</span>` : ''}`;
+  $('check').disabled = data.checking;
+
+  const items = filtered(), groups = new Map();
+  for (const h of items) groups.set(group(h), [...(groups.get(group(h)) ?? []), h]);
+  let room = limit;
+  $('main').innerHTML = items.length ? [...groups].map(([name, list]) => {
+    const shown = list.slice(0, room); room -= shown.length;
+    return shown.length ? `<h2>${name}<small>${list.length}</small></h2><ul class="list">${shown.map(row).join('')}</ul>` : '';
+  }).join('') + (items.length > limit ? `<div class="empty"><button class="btn" id="more" style="margin:0">Show ${Math.min(100, items.length - limit)} more</button></div>` : '')
+    : `<div class="empty">${emptyState()}</div>`;
+}
+
+const post = async (url, body = {}) => {
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+};
+const offline = () => { $('status').innerHTML = `<span class="bad">${HOSTED ? "Couldn't load the latest list. Check your connection and reload." : "Can't reach the app. Double-click start.bat to run it again."}</span>`; $('check').disabled = false; };
+
+async function load() {
+  try {
+    const res = await fetch(HOSTED ? 'data.json' : '/api/hackathons', { cache: 'no-cache' });
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+    if (HOSTED) applyMarks();
+    render();
+  } catch { offline(); }
+  setTimeout(load, HOSTED ? 10 * 60_000 : data.checking ? 2000 : 60_000);
+}
+
+// Marked hackathons are stored whole, so they stay in the list after the site drops them.
+const readMarks = () => { try { return JSON.parse(localStorage.getItem('hackitty')) ?? {}; } catch { return {}; } };
+function applyMarks() {
+  const marks = readMarks(), listed = new Set(data.items.map(h => h.id));
+  for (const h of data.items) h.mark = marks[h.id]?.mark ?? null;
+  for (const [id, h] of Object.entries(marks)) if (!listed.has(id)) data.items.push({ ...h, gone: h.gone ?? Date.now() });
+}
+async function setMark(h, mark) {
+  if (!HOSTED) return post('/api/mark', { id: h.id, mark });
+  const marks = readMarks();
+  if (mark) marks[h.id] = { ...h, mark }; else delete marks[h.id];
+  localStorage.setItem('hackitty', JSON.stringify(marks));
+}
+
+$('check').onclick = async () => {
+  data.checking = true; render();
+  try { data = await post('/api/check'); render(); } catch { data.checking = false; offline(); }
+};
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; limit = 100; render(); scrollTo(0, 0); } };
+for (const id of ['q', 'mode', 'within', 'source']) $(id).oninput = () => { limit = 100; render(); };
+$('main').onclick = async e => {
+  if (e.target.id === 'more') { limit += 100; return render(); }
+  if (e.target.id === 'clear') { for (const id of ['q', 'mode', 'within', 'source']) $(id).value = ''; return render(); }
+  const b = e.target.closest('[data-mark]');
+  if (!b) return;
+  const h = data.items.find(x => x.id === b.closest('li').dataset.id);
+  const mark = h.mark === b.dataset.mark ? null : b.dataset.mark;
+  try { await setMark(h, mark); h.mark = mark; render(); } catch { offline(); }
+};
+$('alertsBtn').onclick = () => {
+  $('aOn').checked = data.alerts.on; $('aWords').value = data.alerts.keywords ?? ''; $('aMode').value = data.alerts.mode ?? 'any';
+  $('alerts').returnValue = ''; $('alerts').showModal();
+};
+$('aTest').onclick = () => post('/api/test-alert').catch(offline);
+$('alerts').onclose = async () => {
+  if ($('alerts').returnValue !== 'save') return;
+  try { data.alerts = await post('/api/alerts', { on: $('aOn').checked, keywords: $('aWords').value, mode: $('aMode').value }); } catch { offline(); }
+};
+$('alertsBtn').hidden = $('check').hidden = HOSTED;
+load();
+</script>
+</body>
+</html>
