@@ -114,6 +114,10 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(ROOT, 'public', 'index.html')));
     }
+    if (route === 'GET /pick.js') {
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(ROOT, 'public', 'pick.js')));
+    }
     if (route === 'GET /api/hackathons') return send(200, view());
     if (route === 'POST /api/check') { await check(); return send(200, view()); }
     if (route === 'POST /api/mark') {

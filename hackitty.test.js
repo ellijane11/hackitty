@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseDateRange } from './sources.js';
 import { mergeSource, matchesAlerts, dueReminders, deadlineMs } from './logic.js';
+import { assess, dailyPick, skipPick } from './public/pick.js';
 
 const item = (id, extra = {}) => ({ id, source: 'X', title: id, organizer: '', location: '', tags: [], mode: 'online', deadline: null, deadlineKind: 'registration', ...extra });
 const emptyDb = () => ({ sources: {}, items: {}, marks: {}, reminded: {} });
@@ -49,4 +50,33 @@ test('saved hackathons are reminded once at 3 days and once at 1 day', () => {
 
 test('date-only deadlines last until the end of the day', () => {
   assert.equal(deadlineMs({ deadline: '2026-12-22', dateOnly: true }), new Date(2026, 11, 22, 23, 59, 59).getTime());
+});
+
+test('daily pick skips what you cannot realistically enter', () => {
+  const now = Date.parse('2027-01-01T00:00:00Z');
+  const soon = new Date(now + 5 * DAY).toISOString();
+  assert.ok(assess(item('ok', { deadline: soon }), now));
+  assert.equal(assess(item('fee', { deadline: soon, fee: true }), now), null);
+  assert.equal(assess(item('abroad', { deadline: soon, mode: 'in-person', location: 'Toronto, Canada' }), now), null);
+  assert.ok(assess(item('home', { deadline: soon, mode: 'in-person', location: 'Pune, Maharashtra, India' }), now));
+  assert.equal(assess(item('rushed', { deadline: new Date(now + 12 * HOUR).toISOString() }), now), null);
+  assert.equal(assess(item('notyet', { deadline: soon, regOpens: new Date(now + DAY).toISOString() }), now), null);
+  assert.equal(assess(item('done', { deadline: soon, mark: 'applied' }), now), null);
+});
+
+test('daily pick prefers the easy one, keeps it all day, and moves on', () => {
+  const now = Date.parse('2027-01-01T06:00:00Z');
+  const at = days => new Date(now + days * DAY).toISOString();
+  const items = [
+    item('hard', { deadline: at(60), mode: 'in-person', location: 'Delhi, India', team: 'Team of 3–4' }),
+    item('easy', { title: 'AI Ideathon', deadline: at(6), team: 'Solo', tags: ['Machine Learning/AI'] }),
+    item('mid', { deadline: at(10) }),
+  ];
+  const first = dailyPick(items, {}, now);
+  assert.equal(first.pick.h.id, 'easy');
+  assert.ok(first.pick.why.some(w => /solo/.test(w)) && first.pick.why.some(w => /ideathon/.test(w)));
+  assert.equal(dailyPick(items, first.state, now + 3 * HOUR).pick.h.id, 'easy');
+  const another = dailyPick(items, skipPick(first.state), now + 3 * HOUR);
+  assert.equal(another.pick.h.id, 'mid');
+  assert.equal(dailyPick(items, another.state, now + DAY).pick.h.id, 'hard');
 });

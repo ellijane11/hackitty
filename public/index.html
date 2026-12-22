@@ -76,6 +76,19 @@ li.row + li.row { border-top: 1px solid var(--line); }
 .empty b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
 .empty .btn { margin-top: 14px; color: var(--ink); }
 
+.pick { background: var(--sheet); border: 2px solid var(--brand); border-radius: 14px; padding: 18px 20px; margin-top: 24px; }
+.pick-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.pick-top b { font: 600 13px/1 var(--num); letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+.pick-top span { color: var(--soft); font-size: 13px; }
+.pick-body { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 16px; align-items: start; }
+.pick .title { font-size: 19px; }
+.pick h3 { font: 600 14px/1.2 var(--num); margin: 14px 0 6px; }
+.pick ul.why { margin: 0; padding-left: 20px; }
+.pick ul.why li { margin: 3px 0; }
+.pick-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-left: 94px; }
+.pick-do .btn { text-decoration: none; display: inline-grid; place-items: center; }
+.pick-do .btn[aria-pressed=true] { background: var(--tint); border-color: var(--brand); font-weight: 600; }
+
 dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--sheet); color: var(--ink); padding: 24px; width: min(440px, calc(100vw - 32px)); }
 dialog::backdrop { background: rgb(0 0 0 / .45); }
 dialog h2 { margin: 0 0 14px; font-size: 20px; }
@@ -95,6 +108,10 @@ dialog .actions .test { margin-right: auto; }
   .filters input { flex-basis: 100%; }
   .filters select { flex: 1 1 28%; min-width: 0; }
   .tabs { gap: 18px; }
+  .pick { padding: 16px; }
+  .pick-body { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; }
+  .pick-do { padding-left: 0; }
+  .pick-do .btn { flex: 1; min-height: 40px; }
 }
 </style>
 </head>
@@ -212,6 +229,40 @@ function row(h) {
   </li>`;
 }
 
+// Today's pick: one hackathon a day that is realistic to enter, with the reasons. Logic lives in pick.js.
+let picker = null;
+import('./pick.js').then(m => { picker = m; render(); }).catch(() => {});
+const readPick = () => { try { return JSON.parse(localStorage.getItem('hackitty-pick')) ?? {}; } catch { return {}; } };
+const writePick = s => localStorage.setItem('hackitty-pick', JSON.stringify(s));
+
+function pickCard() {
+  if (!picker || tab !== 'all' || $('q').value || $('mode').value || $('within').value || $('source').value) return '';
+  const { pick, state } = picker.dailyPick(data.items, readPick());
+  writePick(state);
+  if (!pick) return '';
+  const h = pick.h, [tone, left] = countdown(h), d = due(h);
+  const where = h.mode === 'online' ? 'Online' : [h.mode === 'hybrid' ? 'Hybrid' : 'In person', h.location].filter(Boolean).join(', ');
+  const when = `${KIND[h.deadlineKind]} ${fmtDay(d)}${h.dateOnly ? '' : `, ${fmtTime(d)}`}`;
+  return `<section class="pick" data-id="${esc(h.id)}" aria-labelledby="pickTitle">
+    <div class="pick-top"><b>Today's pick</b><span>The most doable one right now</span></div>
+    <div class="pick-body">
+      <div class="left ${tone}">${left}</div>
+      <div>
+        <a class="title" id="pickTitle" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">${esc(h.title)}</a>
+        <div class="meta">${[h.organizer && esc(h.organizer), esc(where), esc(when), `via ${esc(h.source)}`].filter(Boolean).join(' · ')}</div>
+        <h3>Why you should try it</h3>
+        <ul class="why">${pick.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+      </div>
+    </div>
+    <div class="pick-do">
+      <a class="btn main" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">Open and submit an idea</a>
+      <button class="btn" data-mark="saved" aria-pressed="${h.mark === 'saved'}">${h.mark === 'saved' ? 'Saved' : 'Save for later'}</button>
+      <button class="btn" data-mark="applied" aria-pressed="false">I applied</button>
+      <button class="btn" id="anotherPick">Show another</button>
+    </div>
+  </section>`;
+}
+
 function group(h) {
   if (tab === 'new') return 'Recently found';
   const d = due(h), days = calendarDays(d);
@@ -252,11 +303,11 @@ function render() {
   const items = filtered(), groups = new Map();
   for (const h of items) groups.set(group(h), [...(groups.get(group(h)) ?? []), h]);
   let room = limit;
-  $('main').innerHTML = items.length ? [...groups].map(([name, list]) => {
+  $('main').innerHTML = pickCard() + (items.length ? [...groups].map(([name, list]) => {
     const shown = list.slice(0, room); room -= shown.length;
     return shown.length ? `<h2>${name}<small>${list.length}</small></h2><ul class="list">${shown.map(row).join('')}</ul>` : '';
   }).join('') + (items.length > limit ? `<div class="empty"><button class="btn" id="more" style="margin:0">Show ${Math.min(100, items.length - limit)} more</button></div>` : '')
-    : `<div class="empty">${emptyState()}</div>`;
+    : `<div class="empty">${emptyState()}</div>`);
 }
 
 const post = async (url, body = {}) => {
@@ -300,9 +351,10 @@ for (const id of ['q', 'mode', 'within', 'source']) $(id).oninput = () => { limi
 $('main').onclick = async e => {
   if (e.target.id === 'more') { limit += 100; return render(); }
   if (e.target.id === 'clear') { for (const id of ['q', 'mode', 'within', 'source']) $(id).value = ''; return render(); }
+  if (e.target.id === 'anotherPick') { writePick(picker.skipPick(readPick())); return render(); }
   const b = e.target.closest('[data-mark]');
   if (!b) return;
-  const h = data.items.find(x => x.id === b.closest('li').dataset.id);
+  const h = data.items.find(x => x.id === b.closest('[data-id]').dataset.id);
   const mark = h.mark === b.dataset.mark ? null : b.dataset.mark;
   try { await setMark(h, mark); h.mark = mark; render(); } catch { offline(); }
 };
